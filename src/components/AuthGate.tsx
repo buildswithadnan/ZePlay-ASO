@@ -18,7 +18,15 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [imgFailed, setImgFailed] = useState(false);
   const [mcpUrlCopied, setMcpUrlCopied] = useState(false);
   const [mcpCopyError, setMcpCopyError] = useState(false);
-  const mcpUrl = `${window.location.origin}/mcp`;
+  const hostname = window.location.hostname.toLowerCase();
+  const isLocalServer =
+    hostname === 'localhost' ||
+    hostname === '::1' ||
+    hostname === '[::1]' ||
+    hostname.startsWith('127.');
+  const mcpUrl = isLocalServer
+    ? `${window.location.origin}/mcp`
+    : 'http://localhost:3000/mcp';
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -154,32 +162,49 @@ export const AuthGate: React.FC<AuthGateProps> = ({
 
           <div className="mb-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Local MCP server
+              {isLocalServer ? 'Local MCP server' : 'Connect to the local MCP server'}
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Start the app with <code>npm run dev</code>, then connect your local MCP client to
-              this URL:
+              {isLocalServer ? (
+                <>
+                  Start the app with <code>npm run dev</code>, then connect your local MCP client
+                  to this URL:
+                </>
+              ) : (
+                <>
+                  The Vercel deployment serves the web app, not the local MCP server. Run{' '}
+                  <code>npm run dev</code> on this computer and connect a local MCP client to:
+                </>
+              )}
             </p>
-            <div className="mt-3 flex flex-col sm:flex-row gap-2">
-              <input
-                aria-label="Local MCP server URL"
-                readOnly
-                value={mcpUrl}
-                onFocus={(event) => event.currentTarget.select()}
-                className="min-w-0 flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-200"
-              />
-              <button
-                type="button"
-                onClick={() => void handleCopyMcpUrl()}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                {mcpUrlCopied ? 'Copied' : 'Copy URL'}
-              </button>
-            </div>
+            {isLocalServer ? (
+              <div className="mt-3 flex flex-col sm:flex-row gap-2">
+                <input
+                  aria-label="Local MCP server URL"
+                  readOnly
+                  value={mcpUrl}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="min-w-0 flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-200"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleCopyMcpUrl()}
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  {mcpUrlCopied ? 'Copied' : 'Copy URL'}
+                </button>
+              </div>
+            ) : (
+              <code className="mt-3 block rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-200">
+                {mcpUrl}
+              </code>
+            )}
             <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-              {mcpCopyError
-                ? 'Clipboard unavailable. Select and copy the URL above.'
-                : 'Available only while the app is running on this computer.'}
+              {isLocalServer
+                ? mcpCopyError
+                  ? 'Clipboard unavailable. Select and copy the URL above.'
+                  : 'Available only while the app is running on this computer.'
+                : 'The MCP server is available only from a local app instance on the same computer.'}
             </p>
           </div>
 

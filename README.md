@@ -50,6 +50,11 @@ localization, and SVG artwork. Tool calls accept the app data and screenshot
 images as arguments, and their generated results are returned to the connected
 MCP client for the agent to use and display.
 
+The Vercel deployment serves the web app and does not expose this local
+Express MCP endpoint. Start the server with `npm run dev` on the same computer
+as your MCP client to connect locally; the hosted sign-in screen shows this
+local-only setup instead of presenting the Vercel URL as an MCP endpoint.
+
 The HTTP endpoint is stateless: every tool call is a separate request and the
 agent should include the required app data with each action. It accepts local
 loopback connections only. An HTTP MCP client configuration generally uses:
