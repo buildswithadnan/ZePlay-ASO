@@ -1,0 +1,6 @@
+{
+  "name": "PlayKit AI",
+  "description": "AI-powered Google Play Store creative studio that transforms raw Android screenshots into editable, compliant publishing assets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
