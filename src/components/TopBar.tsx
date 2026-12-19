@@ -10,7 +10,7 @@ interface TopBarProps {
   onToggleDarkMode: () => void;
   onNavigateDashboard: () => void;
   onOpenNewProject: () => void;
-  onSignOut: () => void;
+  onExitLocalWorkspace: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -21,7 +21,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onToggleDarkMode,
   onNavigateDashboard,
   onOpenNewProject,
-  onSignOut,
+  onExitLocalWorkspace,
 }) => {
   return (
     <header className="h-14 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-6 flex items-center justify-between gap-8 shrink-0">
@@ -104,9 +104,9 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <button
           type="button"
-          onClick={onSignOut}
-          title="Sign out"
-          aria-label="Sign out"
+          onClick={onExitLocalWorkspace}
+          title="Exit local workspace"
+          aria-label="Exit local workspace"
           className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors cursor-pointer shrink-0"
         >
           <LogOut className="w-4 h-4" />

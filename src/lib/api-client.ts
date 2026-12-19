@@ -1,16 +1,9 @@
-import { getActiveIdToken } from '@/lib/firebase/auth';
-
 const CLIENT_TIMEOUT_MS = 45_000;
 
-export async function authorizedPost<TResponse>(
+export async function postJson<TResponse>(
   path: string,
   payload: unknown
 ): Promise<TResponse> {
-  const token = await getActiveIdToken();
-  if (!token) {
-    throw new Error('Your Google session is not active. Please sign in again.');
-  }
-
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
 
@@ -19,7 +12,6 @@ export async function authorizedPost<TResponse>(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(payload),
       signal: controller.signal,

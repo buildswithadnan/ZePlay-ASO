@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { localAssetAdapter } from '@/lib/storage/storage-provider';
 import { fixScreenshotAsset } from '@/lib/compliance/auto-fix';
-import { authorizedPost } from '@/src/lib/api-client';
+import { postJson } from '@/src/lib/api-client';
 import {
   buildDefaultConcepts,
   generateProjectCanvasSuite,
@@ -309,9 +309,9 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
     await onUpdateProject({ ...project, screenshots: next });
   };
 
-  const handleAnalyzeWithGemini = async () => {
+  const handleAnalyzeScreenshots = async () => {
     if (project.screenshots.length === 0) {
-      setError('Upload at least one Android screenshot before running Gemini analysis.');
+      setError('Upload at least one Android screenshot before running analysis.');
       return;
     }
     setError(null);
@@ -332,7 +332,7 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
         })
       );
 
-      const { analysis } = await authorizedPost<{ analysis: ScreenshotAnalysisResult }>(
+      const { analysis } = await postJson<{ analysis: ScreenshotAnalysisResult }>(
         '/api/ai/analyze-screenshots',
         {
           appName: project.name,
@@ -385,7 +385,7 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
         })
       );
 
-      const { analysis } = await authorizedPost<{ analysis: ScreenshotAnalysisResult }>(
+      const { analysis } = await postJson<{ analysis: ScreenshotAnalysisResult }>(
         '/api/ai/analyze-screenshots',
         {
           appName: project.name,
@@ -398,14 +398,14 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
 
       setKitStatus('2/3 Generating creative directions & marketing copy...');
       const [directionsRes, marketingRes] = await Promise.all([
-        authorizedPost<{ concepts: CreativeConcept[] }>('/api/ai/creative-direction', {
+        postJson<{ concepts: CreativeConcept[] }>('/api/ai/creative-direction', {
           appName: project.name,
           category: project.category,
           description: project.description,
           brandColors: project.brandColors,
           analysis,
         }),
-        authorizedPost<{ marketing: MarketingSuite }>('/api/ai/marketing', {
+        postJson<{ marketing: MarketingSuite }>('/api/ai/marketing', {
           appName: project.name,
           category: project.category,
           description: project.description,
@@ -459,7 +459,7 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-            Screenshots &amp; Gemini Vision Analysis
+            Screenshots &amp; AI Analysis
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             Upload your real Android screenshots. Files stay in browser IndexedDB and are processed transiently during analysis.
@@ -478,7 +478,7 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
           </button>
           <button
             type="button"
-            onClick={handleAnalyzeWithGemini}
+            onClick={handleAnalyzeScreenshots}
             disabled={analyzing || project.screenshots.length === 0}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
@@ -565,7 +565,7 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
                 Extracted Product Insights (Editable)
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Review and refine Gemini’s findings before generating creative templates or marketing copy.
+                Review and refine the analysis before generating creative templates or marketing copy.
               </p>
             </div>
             {savedNotice && (

@@ -45,7 +45,7 @@ import {
 } from '@/lib/editor/document-schema';
 import { exportCanvasDocumentBlob, triggerBlobDownload } from '@/lib/export/image-exporter';
 import { localAssetAdapter } from '@/lib/storage/storage-provider';
-import { authorizedPost } from '@/src/lib/api-client';
+import { postJson } from '@/src/lib/api-client';
 import { normalizeHexColor } from '@/lib/utils/color';
 import type { VectorArtworkConcept } from '@/lib/ai/image-generation';
 import type { CanvasDocument, CanvasLayer, ExportRecord, PlayKitProject } from '@/lib/types/playkit';
@@ -501,7 +501,7 @@ export const DesignStudioEditor: React.FC<DesignStudioEditorProps> = ({
     setAiError(null);
     setLoadingConcepts(true);
     try {
-      const { concepts } = await authorizedPost<{ concepts: VectorArtworkConcept[] }>(
+      const { concepts } = await postJson<{ concepts: VectorArtworkConcept[] }>(
         '/api/ai/vector-concepts',
         {
           kind: conceptKind,
@@ -711,7 +711,7 @@ export const DesignStudioEditor: React.FC<DesignStudioEditorProps> = ({
                   : `AI Background Concepts (${activeDoc.width}×${activeDoc.height} Editable Backdrops)`}
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Generate 3 custom Gemini vector concepts tailored to {project.name} and apply to this canvas.
+              Generate 3 custom AI vector concepts tailored to {project.name} and apply to this canvas.
             </p>
           </div>
           <button
