@@ -4,10 +4,15 @@ import { signInWithGoogle } from '@/lib/firebase/auth';
 
 interface AuthGateProps {
   onSignedIn: () => void;
+  onContinueLocally: () => void;
   externalError?: string | null;
 }
 
-export const AuthGate: React.FC<AuthGateProps> = ({ onSignedIn, externalError }) => {
+export const AuthGate: React.FC<AuthGateProps> = ({
+  onSignedIn,
+  onContinueLocally,
+  externalError,
+}) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(externalError ?? null);
   const [imgFailed, setImgFailed] = useState(false);
@@ -110,6 +115,26 @@ export const AuthGate: React.FC<AuthGateProps> = ({ onSignedIn, externalError })
             <span className="text-xs text-slate-500 dark:text-slate-400">
               Google OAuth via Firebase Authentication · Zero cloud file lock-in
             </span>
+          </div>
+          <div className="mb-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Prefer to work locally?
+                </h2>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  Create projects, compose text and backgrounds, and export assets in this browser.
+                  AI generation requires Google sign-in.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onContinueLocally}
+                className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-semibold rounded-lg border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Continue locally
+              </button>
+            </div>
           </div>
 
           <div

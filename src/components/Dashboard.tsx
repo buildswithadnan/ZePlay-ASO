@@ -16,6 +16,7 @@ interface DashboardProps {
   projects: PlayKitProject[];
   exportsHistory: ExportRecord[];
   loading: boolean;
+  localSession: boolean;
   onCreateProject: () => void;
   onOpenProject: (projectId: string, initialTab?: 'screenshots' | 'direction' | 'editor' | 'marketing' | 'localize' | 'export') => void;
   onDeleteProject: (projectId: string) => Promise<void>;
@@ -70,6 +71,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   projects,
   exportsHistory,
   loading,
+  localSession,
   onCreateProject,
   onOpenProject,
   onDeleteProject,
@@ -105,7 +107,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-            IndexedDB Local Workspace · Google OAuth Verified
+            {localSession
+              ? 'Local-only workspace · Browser IndexedDB'
+              : 'IndexedDB Local Workspace · Google OAuth Verified'}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Play Store Projects
