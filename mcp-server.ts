@@ -5,6 +5,8 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { analyzeAppScreenshots } from './lib/ai/screenshot-analysis';
 import { generateCreativeDirections } from './lib/ai/creative-direction';
 import { generateMarketingSuite } from './lib/ai/marketing-copy';
@@ -255,27 +257,37 @@ async function callTool(name: string, args: ToolArguments): Promise<unknown> {
   }
 }
 
-const server = new Server(
-  { name: 'zeplay-aso', version: '1.0.0' },
-  { capabilities: { tools: {} } }
-);
+export function createMcpServer() {
+  const server = new Server(
+    { name: 'zeplay-aso', version: '1.0.0' },
+    { capabilities: { tools: {} } }
+  );
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
-server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
-  try {
-    const result = await callTool(params.name, objectValue(params.arguments));
-    return { content: [{ type: 'text', text: JSON.stringify(result) }] };
-  } catch (error) {
-    return {
-      isError: true,
-      content: [
-        {
-          type: 'text',
-          text: error instanceof Error ? error.message : 'Tool execution failed.',
-        },
-      ],
-    };
-  }
-});
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
+  server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+    try {
+      const result = await callTool(params.name, objectValue(params.arguments));
+      return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+    } catch (error) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: error instanceof Error ? error.message : 'Tool execution failed.',
+          },
+        ],
+      };
+    }
+  });
+  return server;
+}
 
-await server.connect(new StdioServerTransport());
+async function startStdioServer() {
+  const server = createMcpServer();
+  await server.connect(new StdioServerTransport());
+}
+
+if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
+  await startStdioServer();
+}

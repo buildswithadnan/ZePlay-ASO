@@ -2,8 +2,10 @@ import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import sharp from 'sharp';
 import { createServer as createViteServer } from 'vite';
+import { createMcpServer } from './mcp-server';
 import { getFirebaseAdminApp } from './lib/firebase/admin';
 import { requireFirebaseSession, type AuthenticatedRequest } from './lib/firebase/session';
 import { analyzeAppScreenshots } from './lib/ai/screenshot-analysis';
@@ -19,6 +21,81 @@ const isProduction = process.env.NODE_ENV === 'production';
 async function bootstrap() {
   const app = express();
   app.set('trust proxy', true);
+
+  const allowLocalMcpRequest = (
+    req: Request,
+    res: Response,
+    next: express.NextFunction
+  ) => {
+    const normalizeHost = (value: string) => value.toLowerCase().replace(/^\[|\]$/g, '');
+    const remoteAddress = req.socket.remoteAddress?.replace(/^::ffff:/, '');
+    const host = req.get('host');
+    let hostname = '';
+    try {
+      hostname = normalizeHost(new URL(`http://${host}`).hostname);
+    } catch {
+      res.status(400).json({ error: 'Invalid Host header.' });
+      return;
+    }
+    if (
+      !remoteAddress ||
+      !(remoteAddress === '::1' || remoteAddress.startsWith('127.')) ||
+      !['localhost', '127.0.0.1', '::1'].includes(hostname)
+    ) {
+      res.status(403).json({ error: 'The MCP endpoint only accepts local connections.' });
+      return;
+    }
+
+    const origin = req.get('origin');
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+        const originHostname = normalizeHost(originUrl.hostname);
+        if (
+          !['localhost', '127.0.0.1', '::1'].includes(originHostname) ||
+          originHostname !== hostname
+        ) {
+          res.status(403).json({ error: 'The MCP endpoint only accepts local origins.' });
+          return;
+        }
+      } catch {
+        res.status(400).json({ error: 'Invalid Origin header.' });
+        return;
+      }
+    }
+    next();
+  };
+
+  app.post(
+    '/mcp',
+    allowLocalMcpRequest,
+    express.json({ limit: '128mb' }),
+    async (req: Request, res: Response) => {
+      const server = createMcpServer();
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+      res.on('close', () => {
+        void transport.close();
+        void server.close();
+      });
+      try {
+        await server.connect(transport);
+        await transport.handleRequest(req, res, req.body);
+      } catch (error) {
+        console.error('MCP request error:', error);
+        if (!res.headersSent) {
+          res.status(500).json({ error: 'Failed to handle MCP request.' });
+        }
+        await transport.close();
+        await server.close();
+      }
+    }
+  );
+
+  app.all('/mcp', allowLocalMcpRequest, (_req: Request, res: Response) => {
+    res.setHeader('Allow', 'POST');
+    res.status(405).json({ error: 'The stateless MCP endpoint only accepts POST requests.' });
+  });
+
   app.use(express.json({ limit: '25mb' }));
 
   let firebaseAdminProjectId: string | null = null;
@@ -359,6 +436,7 @@ async function bootstrap() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`PlayKit AI studio running on http://0.0.0.0:${PORT}`);
+    console.log(`Streamable HTTP MCP endpoint available at http://localhost:${PORT}/mcp`);
   });
 }
 

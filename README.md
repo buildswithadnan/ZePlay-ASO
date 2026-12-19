@@ -35,12 +35,31 @@ receive prompts and images.
 
 ## MCP client setup
 
-Start the MCP stdio server with `npm run mcp`. Configure your MCP client to run
-that command from this project directory, or use its equivalent absolute-path
-configuration, and provide the same `AI_PROVIDER` and model environment
-variables. The server exposes tools for screenshot analysis, creative
-directions, marketing-suite generation, listing localization, and SVG artwork.
-For example, an MCP client configuration may look like:
+Start the app with `npm run dev`. The Streamable HTTP MCP endpoint is available
+at `http://localhost:3000/mcp` (or `http://127.0.0.1:3000/mcp`). Configure an
+MCP client to connect to that URL and set the `AI_PROVIDER` and model variables
+in the app server's environment. The server exposes tools for screenshot
+analysis, creative directions, marketing-suite generation, listing
+localization, and SVG artwork. Tool calls accept the app data and screenshot
+images as arguments, and their generated results are returned to the connected
+MCP client for the agent to use and display.
+
+The HTTP endpoint is stateless: every tool call is a separate request and the
+agent should include the required app data with each action. It accepts local
+loopback connections only. An HTTP MCP client configuration generally uses:
+
+```json
+{
+  "mcpServers": {
+    "zeplay-aso": {
+      "type": "http",
+      "url": "http://localhost:3000/mcp"
+    }
+  }
+}
+```
+
+For clients that support stdio instead, configure:
 
 ```json
 {
@@ -58,10 +77,10 @@ For example, an MCP client configuration may look like:
 }
 ```
 
-The MCP server uses stdio and runs as a local process; it does not expose a
-network listener or access Firebase projects. Screenshot data is passed to the
-configured model endpoint, so use a local MCP client and local inference
-endpoint if the data must remain on your machine. Large screenshot inputs,
-slower local hardware, and models without vision or reliable JSON output can
-limit or prevent some workflows. The MCP tool does not create binary image
-assets; artwork generation returns sanitized SVG concepts.
+The MCP tools return results to the MCP client; they do not automatically
+change the browser app's IndexedDB project or create a publish-ready ZIP.
+Screenshot data is passed to the configured model endpoint, so use a local MCP
+client and local inference endpoint if the data must remain on your machine.
+Large screenshot inputs, slower local hardware, and models without vision or
+reliable JSON output can limit or prevent some workflows. Artwork generation
+returns sanitized SVG concepts rather than binary image files.
