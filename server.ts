@@ -29,11 +29,19 @@ async function bootstrap() {
   }
 
   app.get('/api/health', (_req: Request, res: Response) => {
+    const aiProvider = process.env.AI_PROVIDER || 'gemini';
     res.json({
       ok: true,
       service: 'playkit-ai',
       config: {
         geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+        aiProvider,
+        aiConfigured:
+          aiProvider === 'openai-compatible'
+            ? Boolean(
+                process.env.OPENAI_COMPATIBLE_BASE_URL && process.env.OPENAI_COMPATIBLE_MODEL
+              )
+            : aiProvider === 'gemini' && Boolean(process.env.GEMINI_API_KEY),
         firebaseAdminConfigured: Boolean(firebaseAdminProjectId),
         firebaseProjectId: firebaseAdminProjectId,
       },
