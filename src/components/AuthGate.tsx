@@ -16,6 +16,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(externalError ?? null);
   const [imgFailed, setImgFailed] = useState(false);
+  const [mcpUrlCopied, setMcpUrlCopied] = useState(false);
+  const [mcpCopyError, setMcpCopyError] = useState(false);
+  const mcpUrl = `${window.location.origin}/mcp`;
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -27,6 +30,17 @@ export const AuthGate: React.FC<AuthGateProps> = ({
       setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCopyMcpUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(mcpUrl);
+      setMcpUrlCopied(true);
+      setMcpCopyError(false);
+      window.setTimeout(() => setMcpUrlCopied(false), 2000);
+    } catch {
+      setMcpCopyError(true);
     }
   };
 
@@ -71,7 +85,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             Turn raw Android screenshots into a launch-ready Play Store kit.
           </h1>
           <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mb-8">
-            Analyze real app screens with Gemini, craft editable multi-layer Konva compositions,
+            Analyze real app screens with AI, craft editable multi-layer Konva compositions,
             write localized store copy across 8 languages, validate technical specs, and export
             a complete publishing ZIP — with your assets stored privately in IndexedDB.
           </p>
@@ -124,7 +138,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                 </h2>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Create projects, compose text and backgrounds, and export assets in this browser.
-                  AI generation requires Google sign-in.
+                  AI generation in the web app requires Google sign-in. MCP clients can use the
+                  local endpoint below.
                 </p>
               </div>
               <button
@@ -137,6 +152,37 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             </div>
           </div>
 
+          <div className="mb-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Local MCP server
+            </h2>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              Start the app with <code>npm run dev</code>, then connect your local MCP client to
+              this URL:
+            </p>
+            <div className="mt-3 flex flex-col sm:flex-row gap-2">
+              <input
+                aria-label="Local MCP server URL"
+                readOnly
+                value={mcpUrl}
+                onFocus={(event) => event.currentTarget.select()}
+                className="min-w-0 flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-200"
+              />
+              <button
+                type="button"
+                onClick={() => void handleCopyMcpUrl()}
+                className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                {mcpUrlCopied ? 'Copied' : 'Copy URL'}
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+              {mcpCopyError
+                ? 'Clipboard unavailable. Select and copy the URL above.'
+                : 'Available only while the app is running on this computer.'}
+            </p>
+          </div>
+
           <div
             id="workflow"
             className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-slate-200 dark:border-slate-800"
@@ -144,7 +190,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white mb-1">
                 <Sparkles className="w-4 h-4 text-blue-600" />
-                <span>Gemini Vision</span>
+                <span>AI Screenshot Analysis</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 Extracts real UI features &amp; palettes transiently without inventing fake screens.

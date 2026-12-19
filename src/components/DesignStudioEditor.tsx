@@ -711,7 +711,7 @@ export const DesignStudioEditor: React.FC<DesignStudioEditorProps> = ({
                   : `AI Background Concepts (${activeDoc.width}×${activeDoc.height} Editable Backdrops)`}
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Generate 3 custom Gemini vector concepts tailored to {project.name} and apply to this canvas.
+              Generate 3 custom AI vector concepts tailored to {project.name} and apply to this canvas.
             </p>
           </div>
           <button

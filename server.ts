@@ -187,7 +187,7 @@ async function bootstrap() {
       } catch (error) {
         console.error('Screenshot analysis error:', error);
         const message =
-          error instanceof Error ? error.message : 'Failed to analyze screenshots with Gemini.';
+          error instanceof Error ? error.message : 'Failed to analyze screenshots.';
         res.status(502).json({ error: message });
       }
     }

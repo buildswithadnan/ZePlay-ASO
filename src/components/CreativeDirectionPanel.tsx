@@ -90,7 +90,7 @@ export const CreativeDirectionPanel: React.FC<CreativeDirectionPanelProps> = ({
             ) : (
               <Sparkles className="w-4 h-4" />
             )}
-            <span>{generating ? 'Generating Concepts...' : 'Regenerate with Gemini'}</span>
+            <span>{generating ? 'Generating Concepts...' : 'Regenerate Concepts'}</span>
           </button>
 
           <button

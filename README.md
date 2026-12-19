@@ -33,12 +33,18 @@ after 30 seconds. Only use this provider for fully local inference when the
 configured endpoint and model are local; a remote compatible endpoint will
 receive prompts and images.
 
+Gemini is the default AI provider, not a requirement for using the MCP server.
+Set `AI_PROVIDER=openai-compatible` and configure the local model variables
+above to use a local inference runtime instead.
+
 ## MCP client setup
 
 Start the app with `npm run dev`. The Streamable HTTP MCP endpoint is available
 at `http://localhost:3000/mcp` (or `http://127.0.0.1:3000/mcp`). Configure an
 MCP client to connect to that URL and set the `AI_PROVIDER` and model variables
-in the app server's environment. The server exposes tools for screenshot
+in the app server's environment. The URL is also shown on the app's sign-in
+screen and printed in the server terminal. If you set a custom `PORT`, use that
+port in the URL. The server exposes tools for screenshot
 analysis, creative directions, marketing-suite generation, listing
 localization, and SVG artwork. Tool calls accept the app data and screenshot
 images as arguments, and their generated results are returned to the connected
