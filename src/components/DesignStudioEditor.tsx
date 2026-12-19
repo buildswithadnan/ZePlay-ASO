@@ -45,7 +45,7 @@ import {
 } from '@/lib/editor/document-schema';
 import { exportCanvasDocumentBlob, triggerBlobDownload } from '@/lib/export/image-exporter';
 import { localAssetAdapter } from '@/lib/storage/storage-provider';
-import { authorizedPost } from '@/src/lib/api-client';
+import { postJson } from '@/src/lib/api-client';
 import { normalizeHexColor } from '@/lib/utils/color';
 import type { VectorArtworkConcept } from '@/lib/ai/image-generation';
 import type { CanvasDocument, CanvasLayer, ExportRecord, PlayKitProject } from '@/lib/types/playkit';
@@ -501,7 +501,7 @@ export const DesignStudioEditor: React.FC<DesignStudioEditorProps> = ({
     setAiError(null);
     setLoadingConcepts(true);
     try {
-      const { concepts } = await authorizedPost<{ concepts: VectorArtworkConcept[] }>(
+      const { concepts } = await postJson<{ concepts: VectorArtworkConcept[] }>(
         '/api/ai/vector-concepts',
         {
           kind: conceptKind,

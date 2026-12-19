@@ -109,7 +109,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
             {localSession
               ? 'Local-only workspace · Browser IndexedDB'
-              : 'IndexedDB Local Workspace · Google OAuth Verified'}
+              : 'Local workspace'}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Play Store Projects

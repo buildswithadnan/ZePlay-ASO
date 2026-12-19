@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Globe, Layers, Sparkles } from 'lucide-react';
-import { authorizedPost } from '@/src/lib/api-client';
+import { postJson } from '@/src/lib/api-client';
 import {
   buildDefaultConcepts,
   createPhoneScreenshotDocument,
@@ -54,7 +54,7 @@ export const LocalizationPanel: React.FC<LocalizationPanelProps> = ({
         };
       });
 
-      const { localized } = await authorizedPost<{ localized: LocalizedContent }>(
+      const { localized } = await postJson<{ localized: LocalizedContent }>(
         '/api/ai/localize',
         {
           targetLocale: selectedLocale,

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { localAssetAdapter } from '@/lib/storage/storage-provider';
 import { fixScreenshotAsset } from '@/lib/compliance/auto-fix';
-import { authorizedPost } from '@/src/lib/api-client';
+import { postJson } from '@/src/lib/api-client';
 import {
   buildDefaultConcepts,
   generateProjectCanvasSuite,
@@ -332,7 +332,7 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
         })
       );
 
-      const { analysis } = await authorizedPost<{ analysis: ScreenshotAnalysisResult }>(
+      const { analysis } = await postJson<{ analysis: ScreenshotAnalysisResult }>(
         '/api/ai/analyze-screenshots',
         {
           appName: project.name,
@@ -385,7 +385,7 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
         })
       );
 
-      const { analysis } = await authorizedPost<{ analysis: ScreenshotAnalysisResult }>(
+      const { analysis } = await postJson<{ analysis: ScreenshotAnalysisResult }>(
         '/api/ai/analyze-screenshots',
         {
           appName: project.name,
@@ -398,14 +398,14 @@ export const ScreenshotAnalyzerPanel: React.FC<ScreenshotAnalyzerPanelProps> = (
 
       setKitStatus('2/3 Generating creative directions & marketing copy...');
       const [directionsRes, marketingRes] = await Promise.all([
-        authorizedPost<{ concepts: CreativeConcept[] }>('/api/ai/creative-direction', {
+        postJson<{ concepts: CreativeConcept[] }>('/api/ai/creative-direction', {
           appName: project.name,
           category: project.category,
           description: project.description,
           brandColors: project.brandColors,
           analysis,
         }),
-        authorizedPost<{ marketing: MarketingSuite }>('/api/ai/marketing', {
+        postJson<{ marketing: MarketingSuite }>('/api/ai/marketing', {
           appName: project.name,
           category: project.category,
           description: project.description,

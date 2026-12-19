@@ -6,8 +6,6 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import sharp from 'sharp';
 import { createServer as createViteServer } from 'vite';
 import { createMcpServer } from './mcp-server';
-import { getFirebaseAdminApp } from './lib/firebase/admin';
-import { requireFirebaseSession, type AuthenticatedRequest } from './lib/firebase/session';
 import { analyzeAppScreenshots } from './lib/ai/screenshot-analysis';
 import { generateCreativeDirections } from './lib/ai/creative-direction';
 import { generateMarketingSuite } from './lib/ai/marketing-copy';
@@ -22,7 +20,7 @@ async function bootstrap() {
   const app = express();
   app.set('trust proxy', true);
 
-  const allowLocalMcpRequest = (
+  const allowLocalRequest = (
     req: Request,
     res: Response,
     next: express.NextFunction
@@ -42,7 +40,7 @@ async function bootstrap() {
       !(remoteAddress === '::1' || remoteAddress.startsWith('127.')) ||
       !['localhost', '127.0.0.1', '::1'].includes(hostname)
     ) {
-      res.status(403).json({ error: 'The MCP endpoint only accepts local connections.' });
+      res.status(403).json({ error: 'This endpoint only accepts local connections.' });
       return;
     }
 
@@ -55,7 +53,7 @@ async function bootstrap() {
           !['localhost', '127.0.0.1', '::1'].includes(originHostname) ||
           originHostname !== hostname
         ) {
-          res.status(403).json({ error: 'The MCP endpoint only accepts local origins.' });
+          res.status(403).json({ error: 'This endpoint only accepts local origins.' });
           return;
         }
       } catch {
@@ -68,7 +66,7 @@ async function bootstrap() {
 
   app.post(
     '/mcp',
-    allowLocalMcpRequest,
+    allowLocalRequest,
     express.json({ limit: '128mb' }),
     async (req: Request, res: Response) => {
       const server = createMcpServer();
@@ -91,19 +89,13 @@ async function bootstrap() {
     }
   );
 
-  app.all('/mcp', allowLocalMcpRequest, (_req: Request, res: Response) => {
+  app.all('/mcp', allowLocalRequest, (_req: Request, res: Response) => {
     res.setHeader('Allow', 'POST');
     res.status(405).json({ error: 'The stateless MCP endpoint only accepts POST requests.' });
   });
 
+  app.use('/api', allowLocalRequest);
   app.use(express.json({ limit: '25mb' }));
-
-  let firebaseAdminProjectId: string | null = null;
-  try {
-    firebaseAdminProjectId = getFirebaseAdminApp().options.projectId ?? null;
-  } catch {
-    firebaseAdminProjectId = null;
-  }
 
   app.get('/api/health', (_req: Request, res: Response) => {
     const aiProvider = process.env.AI_PROVIDER || 'gemini';
@@ -119,27 +111,13 @@ async function bootstrap() {
                 process.env.OPENAI_COMPATIBLE_BASE_URL && process.env.OPENAI_COMPATIBLE_MODEL
               )
             : aiProvider === 'gemini' && Boolean(process.env.GEMINI_API_KEY),
-        firebaseAdminConfigured: Boolean(firebaseAdminProjectId),
-        firebaseProjectId: firebaseAdminProjectId,
       },
     });
   });
 
   app.post(
-    '/api/auth/session',
-    requireFirebaseSession,
-    (req: AuthenticatedRequest, res: Response) => {
-      res.json({
-        ...req.firebaseUser,
-        verified: true,
-      });
-    }
-  );
-
-  app.post(
     '/api/ai/analyze-screenshots',
-    requireFirebaseSession,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       try {
         const { appName, category, description, targetAudience, screenshots } = req.body ?? {};
         if (typeof appName !== 'string' || !appName.trim()) {
@@ -195,8 +173,7 @@ async function bootstrap() {
 
   app.post(
     '/api/ai/creative-direction',
-    requireFirebaseSession,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       try {
         const { appName, category, description, brandColors, analysis } = req.body ?? {};
         if (typeof appName !== 'string' || !appName.trim()) {
@@ -230,8 +207,7 @@ async function bootstrap() {
 
   app.post(
     '/api/ai/marketing',
-    requireFirebaseSession,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       try {
         const {
           appName,
@@ -274,8 +250,7 @@ async function bootstrap() {
 
   app.post(
     '/api/ai/localize',
-    requireFirebaseSession,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       try {
         const { targetLocale, appName, listing, screenCopy, marketingSnippet } =
           req.body ?? {};
@@ -318,8 +293,7 @@ async function bootstrap() {
 
   app.post(
     '/api/ai/vector-concepts',
-    requireFirebaseSession,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       try {
         const { kind, appName, category, description, brandColors } = req.body ?? {};
         if (kind !== 'app_icon' && kind !== 'feature_graphic' && kind !== 'screenshot_bg') {
@@ -357,8 +331,7 @@ async function bootstrap() {
 
   app.post(
     '/api/export/process-image',
-    requireFirebaseSession,
-    async (req: AuthenticatedRequest, res: Response) => {
+    async (req: Request, res: Response) => {
       try {
         const { imageDataUrl, width, height, format, stripAlpha, backgroundColor } =
           req.body ?? {};

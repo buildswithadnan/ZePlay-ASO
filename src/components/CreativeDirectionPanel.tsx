@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, RefreshCw, Sparkles } from 'lucide-react';
-import { authorizedPost } from '@/src/lib/api-client';
+import { postJson } from '@/src/lib/api-client';
 import { generateProjectCanvasSuite } from '@/lib/editor/document-schema';
 import { normalizeConcept } from '@/lib/utils/color';
 import type { CreativeConcept, PlayKitProject } from '@/lib/types/playkit';
@@ -29,7 +29,7 @@ export const CreativeDirectionPanel: React.FC<CreativeDirectionPanelProps> = ({
     setError(null);
     setGenerating(true);
     try {
-      const { concepts } = await authorizedPost<{ concepts: CreativeConcept[] }>(
+      const { concepts } = await postJson<{ concepts: CreativeConcept[] }>(
         '/api/ai/creative-direction',
         {
           appName: project.name,

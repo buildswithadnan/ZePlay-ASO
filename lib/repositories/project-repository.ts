@@ -3,6 +3,27 @@ import { localAssetAdapter } from '@/lib/storage/storage-provider';
 import type { ExportRecord, PlayKitProject } from '@/lib/types/playkit';
 
 export class ProjectRepository {
+  async migrateToLocalOwner(ownerUid: string): Promise<void> {
+    const db = await getPlayKitDB();
+    const tx = db.transaction(['projects', 'exports'], 'readwrite');
+    const projectStore = tx.objectStore('projects');
+    const exportStore = tx.objectStore('exports');
+
+    for (const project of await projectStore.getAll()) {
+      if (project.ownerUid !== ownerUid) {
+        await projectStore.put({ ...project, ownerUid });
+      }
+    }
+
+    for (const record of await exportStore.getAll()) {
+      if (record.ownerUid !== ownerUid) {
+        await exportStore.put({ ...record, ownerUid });
+      }
+    }
+
+    await tx.done;
+  }
+
   async listByOwner(ownerUid: string): Promise<PlayKitProject[]> {
     const db = await getPlayKitDB();
     const projects = await db.getAllFromIndex('projects', 'by-owner', ownerUid);

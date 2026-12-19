@@ -22,8 +22,8 @@ those workflows from an MCP client.
    OPENAI_COMPATIBLE_API_KEY=
    ```
 
-4. For the web app, run `npm run dev`. The existing AI routes use the selected
-   provider. Firebase authentication is still required for the web app.
+4. For the web app, run `npm run dev`. No Google sign-in is required; the local
+   web app and its API accept connections from the same computer only.
 
 When `AI_PROVIDER` is unset or set to `gemini`, the existing Gemini provider is
 used and requires `GEMINI_API_KEY`. The OpenAI-compatible provider sends
@@ -33,26 +33,22 @@ after 30 seconds. Only use this provider for fully local inference when the
 configured endpoint and model are local; a remote compatible endpoint will
 receive prompts and images.
 
-Gemini is the default AI provider, not a requirement for using the MCP server.
-Set `AI_PROVIDER=openai-compatible` and configure the local model variables
-above to use a local inference runtime instead.
-
 ## MCP client setup
 
 Start the app with `npm run dev`. The Streamable HTTP MCP endpoint is available
 at `http://localhost:3000/mcp` (or `http://127.0.0.1:3000/mcp`). Configure an
-MCP client to connect to that URL and set the `AI_PROVIDER` and model variables
-in the app server's environment. The URL is also shown on the app's sign-in
+MCP client to connect to that URL. The URL is also shown on the app's landing
 screen and printed in the server terminal. If you set a custom `PORT`, use that
 port in the URL. The server exposes tools for screenshot
 analysis, creative directions, marketing-suite generation, listing
 localization, and SVG artwork. Tool calls accept the app data and screenshot
 images as arguments, and their generated results are returned to the connected
-MCP client for the agent to use and display.
+MCP client for the agent to use and display. No Google sign-in is required;
+connect with any compatible MCP client running on the same computer.
 
 The Vercel deployment serves the web app and does not expose this local
 Express MCP endpoint. Start the server with `npm run dev` on the same computer
-as your MCP client to connect locally; the hosted sign-in screen shows this
+as your MCP client to connect locally; the hosted landing screen shows this
 local-only setup instead of presenting the Vercel URL as an MCP endpoint.
 
 The HTTP endpoint is stateless: every tool call is a separate request and the

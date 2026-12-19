@@ -1,20 +1,11 @@
 import React, { useState } from 'react';
 import { Layers, ShieldCheck, Sparkles, Wand2 } from 'lucide-react';
-import { signInWithGoogle } from '@/lib/firebase/auth';
 
 interface AuthGateProps {
-  onSignedIn: () => void;
   onContinueLocally: () => void;
-  externalError?: string | null;
 }
 
-export const AuthGate: React.FC<AuthGateProps> = ({
-  onSignedIn,
-  onContinueLocally,
-  externalError,
-}) => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(externalError ?? null);
+export const AuthGate: React.FC<AuthGateProps> = ({ onContinueLocally }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const [mcpUrlCopied, setMcpUrlCopied] = useState(false);
   const [mcpCopyError, setMcpCopyError] = useState(false);
@@ -27,19 +18,6 @@ export const AuthGate: React.FC<AuthGateProps> = ({
   const mcpUrl = isLocalServer
     ? `${window.location.origin}/mcp`
     : 'http://localhost:3000/mcp';
-
-  const handleGoogleLogin = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      await signInWithGoogle();
-      onSignedIn();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCopyMcpUrl = async () => {
     try {
@@ -69,15 +47,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             <a href="#storage" className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0">
               Local Storage
             </a>
+            <a href="#mcp" className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0">
+              MCP Setup
+            </a>
           </nav>
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
-          >
-            {loading ? 'Connecting...' : 'Continue with Google'}
-          </button>
         </div>
       </header>
 
@@ -98,56 +71,15 @@ export const AuthGate: React.FC<AuthGateProps> = ({
             a complete publishing ZIP — with your assets stored privately in IndexedDB.
           </p>
 
-          {(error || externalError) && (
-            <div
-              role="alert"
-              className="mb-6 rounded-lg border border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/40 px-4 py-3 text-sm text-red-700 dark:text-red-300"
-            >
-              {error || externalError}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-4 mb-10">
-            <button
-              type="button"
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="inline-flex items-center gap-3 px-6 py-3.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-sm hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors shadow-sm disabled:opacity-60 cursor-pointer whitespace-nowrap"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#4285F4"
-                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                />
-                <path
-                  fill="#EA4335"
-                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                />
-              </svg>
-              <span>{loading ? 'Signing in...' : 'Continue with Google'}</span>
-            </button>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              Google OAuth via Firebase Authentication · Zero cloud file lock-in
-            </span>
-          </div>
           <div className="mb-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Prefer to work locally?
+                  Local workspace · No account required
                 </h2>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  Create projects, compose text and backgrounds, and export assets in this browser.
-                  AI generation in the web app requires Google sign-in. MCP clients can use the
-                  local endpoint below.
+                  Create projects, compose designs, and export assets in this browser. Your work
+                  is saved locally.
                 </p>
               </div>
               <button
@@ -155,12 +87,12 @@ export const AuthGate: React.FC<AuthGateProps> = ({
                 onClick={onContinueLocally}
                 className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-semibold rounded-lg border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors whitespace-nowrap cursor-pointer"
               >
-                Continue locally
+                Open local studio
               </button>
             </div>
           </div>
 
-          <div className="mb-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <div id="mcp" className="mb-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
               {isLocalServer ? 'Local MCP server' : 'Connect to the local MCP server'}
             </h2>

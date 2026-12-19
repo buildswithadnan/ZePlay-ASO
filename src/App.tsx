@@ -1,13 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  getActiveIdToken,
-  signOutGoogle,
-  subscribeAuthState,
-  toUserProfile,
-  verifyServerSession,
-} from '@/lib/firebase/auth';
 import { projectRepository } from '@/lib/repositories/project-repository';
-import { userRepository } from '@/lib/repositories/user-repository';
 import { localAssetAdapter } from '@/lib/storage/storage-provider';
 import { AuthGate } from './components/AuthGate';
 import { TopBar } from './components/TopBar';
@@ -33,7 +25,6 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [localSession, setLocalSession] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
 
   const [projects, setProjects] = useState<PlayKitProject[]>([]);
   const [exportsHistory, setExportsHistory] = useState<ExportRecord[]>([]);
@@ -61,6 +52,7 @@ export default function App() {
   const loadUserWorkspaceData = useCallback(async (uid: string) => {
     setLoadingData(true);
     try {
+      await projectRepository.migrateToLocalOwner(uid);
       const [userProjects, userExports] = await Promise.all([
         projectRepository.listByOwner(uid),
         projectRepository.listExportsByOwner(uid),
@@ -74,55 +66,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = subscribeAuthState(async (firebaseUser) => {
-      if (localStorage.getItem(LOCAL_SESSION_KEY) === 'true') {
-        setLocalSession(true);
-        setUser(createLocalProfile());
-        setAuthError(null);
-        try {
-          await loadUserWorkspaceData('local-playkit-user');
-        } catch (err) {
-          setAuthError(
-            err instanceof Error ? err.message : 'Unable to load local workspace data.'
-          );
-        } finally {
-          setAuthReady(true);
-        }
-        return;
-      }
-
-      setLocalSession(false);
-      if (!firebaseUser) {
-        setUser(null);
-        setProjects([]);
-        setExportsHistory([]);
-        setActiveProjectId(null);
-        setAuthReady(true);
-        return;
-      }
-
-      try {
-        const profile = toUserProfile(firebaseUser);
-        const token = await getActiveIdToken();
-        if (token) {
-          await verifyServerSession(token);
-        }
-        await userRepository.upsert(profile);
-        setUser(profile);
-        setAuthError(null);
-        await loadUserWorkspaceData(profile.uid);
-      } catch (err) {
-        setAuthError(
-          err instanceof Error ? err.message : 'Unable to verify Google authentication session.'
-        );
-        setUser(null);
-      } finally {
-        setAuthReady(true);
-      }
-    });
-
+    if (localStorage.getItem(LOCAL_SESSION_KEY) === 'true') {
+      setLocalSession(true);
+      setUser(createLocalProfile());
+      void loadUserWorkspaceData('local-playkit-user')
+        .catch((err) => {
+          console.error('Unable to load local workspace data:', err);
+        })
+        .finally(() => setAuthReady(true));
+    } else {
+      setAuthReady(true);
+    }
     return () => {
-      unsubscribe();
       localAssetAdapter.revokeAllUrls();
     };
   }, [loadUserWorkspaceData]);
@@ -158,17 +113,12 @@ export default function App() {
     setExportsHistory((prev) => [record, ...prev].slice(0, 12));
   };
 
-  const handleSignOut = async () => {
-    if (localSession) {
-      localStorage.removeItem(LOCAL_SESSION_KEY);
-      setLocalSession(false);
-      setUser(null);
-      setProjects([]);
-      setExportsHistory([]);
-      setActiveProjectId(null);
-      return;
-    }
-    await signOutGoogle();
+  const handleExitLocalWorkspace = () => {
+    localStorage.removeItem(LOCAL_SESSION_KEY);
+    setLocalSession(false);
+    setUser(null);
+    setProjects([]);
+    setExportsHistory([]);
     setActiveProjectId(null);
   };
 
@@ -176,10 +126,9 @@ export default function App() {
     localStorage.setItem(LOCAL_SESSION_KEY, 'true');
     setLocalSession(true);
     setUser(createLocalProfile());
-    setAuthError(null);
     void loadUserWorkspaceData('local-playkit-user')
       .catch((err) => {
-        setAuthError(err instanceof Error ? err.message : 'Unable to load local workspace data.');
+        console.error('Unable to load local workspace data:', err);
       })
       .finally(() => setAuthReady(true));
   };
@@ -195,15 +144,7 @@ export default function App() {
   }
 
   if (!user) {
-    return (
-      <AuthGate
-        externalError={authError}
-        onContinueLocally={handleContinueLocally}
-        onSignedIn={() => {
-          setAuthError(null);
-        }}
-      />
-    );
+    return <AuthGate onContinueLocally={handleContinueLocally} />;
   }
 
   return (
@@ -216,7 +157,7 @@ export default function App() {
         onToggleDarkMode={() => setDarkMode((d) => !d)}
         onNavigateDashboard={() => setActiveProjectId(null)}
         onOpenNewProject={() => setShowNewProjectModal(true)}
-        onSignOut={() => void handleSignOut()}
+        onExitLocalWorkspace={handleExitLocalWorkspace}
       />
 
       {activeProject ? (

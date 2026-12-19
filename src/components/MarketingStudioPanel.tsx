@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, Sparkles } from 'lucide-react';
-import { authorizedPost } from '@/src/lib/api-client';
+import { postJson } from '@/src/lib/api-client';
 import type {
   MarketingAngle,
   MarketingSuite,
@@ -43,7 +43,7 @@ export const MarketingStudioPanel: React.FC<MarketingStudioPanelProps> = ({
     setError(null);
     setGenerating(true);
     try {
-      const { marketing } = await authorizedPost<{ marketing: MarketingSuite }>(
+      const { marketing } = await postJson<{ marketing: MarketingSuite }>(
         '/api/ai/marketing',
         {
           appName: project.name,
